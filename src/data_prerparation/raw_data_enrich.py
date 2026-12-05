@@ -6,6 +6,8 @@ import re
 from unidecode import unidecode
 from datetime import date, timedelta, datetime
 
+
+ 
 def to_clean_latin(text):
     #Transforms Greek and Cyrillic texts to latin
     text = text.replace(' ', '')
@@ -15,9 +17,9 @@ def to_clean_latin(text):
 random.seed(42)
 Faker.seed(42)
 
-#enrichment of table olist_customers_dataset.csv
+                                                                            #enrichment of table olist_customers_dataset.csv
 
-df_customers = pd.read_csv(r'C:\Users\user\Desktop\thesis\data\olist_customers_dataset.csv')
+df_customers = pd.read_csv(r'C:\Users\user\Desktop\thesis\raw_data\olist_customers_dataset.csv')
 
 #we drop the collum customer_unique_id since it is of no use
 
@@ -33,7 +35,7 @@ n = len(df_customers)
 
 generators = random.choices(
     [faker_el, faker_en, faker_ru],
-    weights=[0.60, 0.33, 0.07],
+    weights=[0.13, 0.80, 0.07],
     k=n
 )
 
@@ -47,9 +49,9 @@ df_customers['customer_email'] = [f'{to_clean_latin(fullname)}@{domain}' for ful
 
 df_customers['customer_tax_id'] = [faker_el.numerify('#########') for _ in range(n)]                        #tax_id
 
-df_customers['phone'] = [g.phone_number() for g in generators]                                              #phone number
+df_customers['customer_phone'] = [g.phone_number() for g in generators]                                              #phone number
 
-df_customers['country'] = [g.country() for g in generators]                                                 #country
+df_customers['customer_country'] = [g.country() for g in generators]                                                 #country
 
 df_customers['customer_ip'] = [g.ipv4() for g in generators]                                                  #ip
 
@@ -68,4 +70,4 @@ diff_seconds= int((end_threashold_datetime - start_threashold_datetime).total_se
 
 df_customers['customer_last_login_timestamp'] = [(start_threashold_datetime + timedelta(seconds=random.randint(0, diff_seconds))) for _ in range(n)]    #last_login_timestamp
 
-print(df_customers.head().to_string())
+df_customers.to_csv('enriched_data/enriched_olist_customers_dataset.csv', index=False)
